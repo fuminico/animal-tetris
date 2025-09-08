@@ -148,14 +148,42 @@ const Tetris = () => {
     // Calculate final position
     const finalPosition = { x: position.x, y: position.y + dropDistance };
     
-    // Update position and place piece immediately
-    setPosition(finalPosition);
+    // Directly place the piece at the final position without state updates
+    const newBoard = board.map(row => [...row]);
     
-    // Use requestAnimationFrame to ensure position update is rendered before placing piece
-    requestAnimationFrame(() => {
-      placePiece();
-    });
-  }, [currentPiece, position, board, checkCollision, placePiece, gameOver, isPaused]);
+    for (let y = 0; y < currentPiece.shape.length; y++) {
+      for (let x = 0; x < currentPiece.shape[y].length; x++) {
+        if (currentPiece.shape[y][x]) {
+          const boardY = finalPosition.y + y;
+          const boardX = finalPosition.x + x;
+          if (boardY >= 0 && boardY < BOARD_HEIGHT && boardX >= 0 && boardX < BOARD_WIDTH) {
+            newBoard[boardY][boardX] = currentPiece;
+          }
+        }
+      }
+    }
+    
+    const { board: clearedBoard, clearedLines } = clearLines(newBoard);
+    setBoard(clearedBoard);
+    
+    if (clearedLines > 0) {
+      setLines(prev => prev + clearedLines);
+      setScore(prev => prev + clearedLines * 100 * level);
+      setLevel(Math.floor((lines + clearedLines) / 10) + 1);
+    }
+    
+    // Check game over
+    if (finalPosition.y <= 0) {
+      setGameOver(true);
+      setGameRunning(false);
+      return;
+    }
+    
+    // Generate next piece
+    setCurrentPiece(nextPiece);
+    setNextPiece(generatePiece());
+    setPosition({ x: Math.floor(BOARD_WIDTH / 2) - 1, y: 0 });
+  }, [currentPiece, position, board, checkCollision, nextPiece, generatePiece, clearLines, level, lines, gameOver, isPaused]);
 
   // Move piece
   const movePiece = useCallback((dx, dy) => {
