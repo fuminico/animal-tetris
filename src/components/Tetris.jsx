@@ -1,423 +1,393 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Button } from '@/components/ui/button.jsx';
 
-// テトリミノの形状定義
-const TETROMINOS = {
-  I: {
-    shape: [
-      [0, 0, 0, 0],
-      [1, 1, 1, 1],
-      [0, 0, 0, 0],
-      [0, 0, 0, 0]
-    ],
-    color: 'giraffe'
-  },
-  O: {
-    shape: [
-      [1, 1],
-      [1, 1]
-    ],
-    color: 'panda'
-  },
-  T: {
-    shape: [
-      [0, 1, 0],
-      [1, 1, 1],
-      [0, 0, 0]
-    ],
-    color: 'elephant'
-  },
-  S: {
-    shape: [
-      [0, 1, 1],
-      [1, 1, 0],
-      [0, 0, 0]
-    ],
-    color: 'monkey'
-  },
-  Z: {
-    shape: [
-      [1, 1, 0],
-      [0, 1, 1],
-      [0, 0, 0]
-    ],
-    color: 'lion'
-  },
-  J: {
-    shape: [
-      [1, 0, 0],
-      [1, 1, 1],
-      [0, 0, 0]
-    ],
-    color: 'penguin'
-  },
-  L: {
-    shape: [
-      [0, 0, 1],
-      [1, 1, 1],
-      [0, 0, 0]
-    ],
-    color: 'rabbit'
-  }
-};
+// Import animal face pattern images
+import giraffeFaces from '../assets/animal_patterns/giraffe_faces.png';
+import pandaFaces from '../assets/animal_patterns/panda_faces.png';
+import elephantFaces from '../assets/animal_patterns/elephant_faces.png';
+import monkeyFaces from '../assets/animal_patterns/monkey_faces.png';
+import lionFaces from '../assets/animal_patterns/lion_faces.png';
+import penguinFaces from '../assets/animal_patterns/penguin_faces.png';
+import rabbitFaces from '../assets/animal_patterns/rabbit_faces.png';
+
+// Tetris pieces with animal faces
+const PIECES = [
+  { shape: [[1,1,1,1]], color: '#FF6B35', pattern: giraffeFaces }, // I - Giraffe
+  { shape: [[1,1],[1,1]], color: '#4A4A4A', pattern: pandaFaces }, // O - Panda
+  { shape: [[0,1,0],[1,1,1]], color: '#8E44AD', pattern: elephantFaces }, // T - Elephant
+  { shape: [[0,1,1],[1,1,0]], color: '#D2691E', pattern: monkeyFaces }, // S - Monkey
+  { shape: [[1,1,0],[0,1,1]], color: '#FFD700', pattern: lionFaces }, // Z - Lion
+  { shape: [[1,0,0],[1,1,1]], color: '#4169E1', pattern: penguinFaces }, // J - Penguin
+  { shape: [[0,0,1],[1,1,1]], color: '#FF69B4', pattern: rabbitFaces }, // L - Rabbit
+];
 
 const BOARD_WIDTH = 10;
 const BOARD_HEIGHT = 20;
 
-// 空のボードを作成
-const createEmptyBoard = () => {
-  return Array(BOARD_HEIGHT).fill().map(() => Array(BOARD_WIDTH).fill(null));
-};
-
-// ランダムなテトリミノを取得
-const getRandomTetromino = () => {
-  const types = Object.keys(TETROMINOS);
-  const randomType = types[Math.floor(Math.random() * types.length)];
-  return {
-    type: randomType,
-    shape: TETROMINOS[randomType].shape,
-    color: TETROMINOS[randomType].color,
-    x: Math.floor(BOARD_WIDTH / 2) - Math.floor(TETROMINOS[randomType].shape[0].length / 2),
-    y: 0
-  };
-};
-
-// テトリミノを回転
-const rotateTetromino = (shape) => {
-  const rotated = shape[0].map((_, index) =>
-    shape.map(row => row[index]).reverse()
-  );
-  return rotated;
-};
-
-// 衝突検出
-const isCollision = (board, tetromino, dx = 0, dy = 0) => {
-  for (let y = 0; y < tetromino.shape.length; y++) {
-    for (let x = 0; x < tetromino.shape[y].length; x++) {
-      if (tetromino.shape[y][x]) {
-        const newX = tetromino.x + x + dx;
-        const newY = tetromino.y + y + dy;
-        
-        if (newX < 0 || newX >= BOARD_WIDTH || newY >= BOARD_HEIGHT) {
-          return true;
-        }
-        
-        if (newY >= 0 && board[newY][newX]) {
-          return true;
-        }
-      }
-    }
-  }
-  return false;
-};
-
-// ラインをクリア
-const clearLines = (board) => {
-  let linesCleared = 0;
-  const newBoard = board.filter(row => {
-    if (row.every(cell => cell !== null)) {
-      linesCleared++;
-      return false;
-    }
-    return true;
-  });
-  
-  while (newBoard.length < BOARD_HEIGHT) {
-    newBoard.unshift(Array(BOARD_WIDTH).fill(null));
-  }
-  
-  return { board: newBoard, linesCleared };
-};
-
 const Tetris = () => {
-  const [board, setBoard] = useState(createEmptyBoard());
-  const [currentTetromino, setCurrentTetromino] = useState(getRandomTetromino());
-  const [nextTetromino, setNextTetromino] = useState(getRandomTetromino());
+  const [board, setBoard] = useState(Array(BOARD_HEIGHT).fill().map(() => Array(BOARD_WIDTH).fill(null)));
+  const [currentPiece, setCurrentPiece] = useState(null);
+  const [nextPiece, setNextPiece] = useState(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
   const [score, setScore] = useState(0);
   const [level, setLevel] = useState(1);
   const [lines, setLines] = useState(0);
+  const [gameRunning, setGameRunning] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [gameStarted, setGameStarted] = useState(false);
 
-  // テトリミノを固定
-  const placeTetromino = useCallback(() => {
+  // Generate random piece
+  const generatePiece = useCallback(() => {
+    return PIECES[Math.floor(Math.random() * PIECES.length)];
+  }, []);
+
+  // Initialize game
+  const initGame = useCallback(() => {
+    const newBoard = Array(BOARD_HEIGHT).fill().map(() => Array(BOARD_WIDTH).fill(null));
+    setBoard(newBoard);
+    setCurrentPiece(generatePiece());
+    setNextPiece(generatePiece());
+    setPosition({ x: Math.floor(BOARD_WIDTH / 2) - 1, y: 0 });
+    setScore(0);
+    setLevel(1);
+    setLines(0);
+    setGameOver(false);
+    setIsPaused(false);
+  }, [generatePiece]);
+
+  // Check collision
+  const checkCollision = useCallback((piece, pos, boardState) => {
+    if (!piece) return true;
+    
+    for (let y = 0; y < piece.shape.length; y++) {
+      for (let x = 0; x < piece.shape[y].length; x++) {
+        if (piece.shape[y][x]) {
+          const newX = pos.x + x;
+          const newY = pos.y + y;
+          
+          if (newX < 0 || newX >= BOARD_WIDTH || newY >= BOARD_HEIGHT) {
+            return true;
+          }
+          
+          if (newY >= 0 && boardState[newY][newX]) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }, []);
+
+  // Rotate piece
+  const rotatePiece = useCallback((piece) => {
+    const rotated = piece.shape[0].map((_, index) =>
+      piece.shape.map(row => row[index]).reverse()
+    );
+    return { ...piece, shape: rotated };
+  }, []);
+
+  // Clear completed lines
+  const clearLines = useCallback((boardState) => {
+    const newBoard = boardState.filter(row => row.some(cell => cell === null));
+    const clearedLines = BOARD_HEIGHT - newBoard.length;
+    
+    while (newBoard.length < BOARD_HEIGHT) {
+      newBoard.unshift(Array(BOARD_WIDTH).fill(null));
+    }
+    
+    return { board: newBoard, clearedLines };
+  }, []);
+
+  // Place piece on board
+  const placePiece = useCallback(() => {
+    if (!currentPiece) return;
+    
     const newBoard = board.map(row => [...row]);
     
-    for (let y = 0; y < currentTetromino.shape.length; y++) {
-      for (let x = 0; x < currentTetromino.shape[y].length; x++) {
-        if (currentTetromino.shape[y][x]) {
-          const boardY = currentTetromino.y + y;
-          const boardX = currentTetromino.x + x;
+    for (let y = 0; y < currentPiece.shape.length; y++) {
+      for (let x = 0; x < currentPiece.shape[y].length; x++) {
+        if (currentPiece.shape[y][x]) {
+          const boardY = position.y + y;
+          const boardX = position.x + x;
           if (boardY >= 0) {
-            newBoard[boardY][boardX] = currentTetromino.color;
+            newBoard[boardY][boardX] = currentPiece;
           }
         }
       }
     }
     
-    const { board: clearedBoard, linesCleared } = clearLines(newBoard);
+    const { board: clearedBoard, clearedLines } = clearLines(newBoard);
     setBoard(clearedBoard);
-    setLines(prev => prev + linesCleared);
-    setScore(prev => prev + linesCleared * 100 * level);
     
-    // 効果音再生（ライン消去時）
-    if (linesCleared > 0) {
-      const audio = new Audio('/src/assets/sounds/clear.wav');
-      audio.play().catch(() => {});
+    if (clearedLines > 0) {
+      setLines(prev => prev + clearedLines);
+      setScore(prev => prev + clearedLines * 100 * level);
+      setLevel(Math.floor((lines + clearedLines) / 10) + 1);
     }
     
-    setCurrentTetromino(nextTetromino);
-    setNextTetromino(getRandomTetromino());
-    
-    // ゲームオーバー判定
-    if (isCollision(clearedBoard, nextTetromino)) {
+    // Check game over
+    if (position.y <= 0) {
       setGameOver(true);
-      const audio = new Audio('/src/assets/sounds/gameover.wav');
-      audio.play().catch(() => {});
+      setGameRunning(false);
+      return;
     }
-  }, [board, currentTetromino, nextTetromino, level]);
+    
+    setCurrentPiece(nextPiece);
+    setNextPiece(generatePiece());
+    setPosition({ x: Math.floor(BOARD_WIDTH / 2) - 1, y: 0 });
+  }, [board, currentPiece, position, nextPiece, generatePiece, clearLines, level, lines]);
 
-  // テトリミノを下に移動
-  const moveDown = useCallback(() => {
-    if (!isCollision(board, currentTetromino, 0, 1)) {
-      setCurrentTetromino(prev => ({ ...prev, y: prev.y + 1 }));
-    } else {
-      placeTetromino();
+  // Hard drop function
+  const hardDrop = useCallback(() => {
+    if (!currentPiece || gameOver || isPaused) return;
+    
+    let dropDistance = 0;
+    while (!checkCollision(currentPiece, { x: position.x, y: position.y + dropDistance + 1 }, board)) {
+      dropDistance++;
     }
-  }, [board, currentTetromino, placeTetromino]);
+    
+    setPosition(prev => ({ ...prev, y: prev.y + dropDistance }));
+    // Place piece immediately after hard drop
+    setTimeout(() => placePiece(), 50);
+  }, [currentPiece, position, board, checkCollision, placePiece, gameOver, isPaused]);
 
-  // キーボード操作
+  // Move piece
+  const movePiece = useCallback((dx, dy) => {
+    if (!currentPiece || gameOver || isPaused) return;
+    
+    const newPos = { x: position.x + dx, y: position.y + dy };
+    
+    if (!checkCollision(currentPiece, newPos, board)) {
+      setPosition(newPos);
+    } else if (dy > 0) {
+      placePiece();
+    }
+  }, [currentPiece, position, board, checkCollision, placePiece, gameOver, isPaused]);
+
+  // Handle key press
   const handleKeyPress = useCallback((event) => {
-    if (gameOver || isPaused || !gameStarted) return;
+    if (!gameRunning || gameOver || isPaused) return;
+    
+    // Prevent default behavior for arrow keys to stop page scrolling
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) {
+      event.preventDefault();
+    }
     
     switch (event.key) {
       case 'ArrowLeft':
-        if (!isCollision(board, currentTetromino, -1, 0)) {
-          setCurrentTetromino(prev => ({ ...prev, x: prev.x - 1 }));
-        }
+        movePiece(-1, 0);
         break;
       case 'ArrowRight':
-        if (!isCollision(board, currentTetromino, 1, 0)) {
-          setCurrentTetromino(prev => ({ ...prev, x: prev.x + 1 }));
-        }
+        movePiece(1, 0);
         break;
       case 'ArrowDown':
-        moveDown();
+        hardDrop(); // Changed to hard drop
         break;
       case 'ArrowUp':
       case ' ':
-        const rotated = rotateTetromino(currentTetromino.shape);
-        const rotatedTetromino = { ...currentTetromino, shape: rotated };
-        if (!isCollision(board, rotatedTetromino)) {
-          setCurrentTetromino(rotatedTetromino);
-          const audio = new Audio('/src/assets/sounds/rotate.wav');
-          audio.play().catch(() => {});
+        const rotated = rotatePiece(currentPiece);
+        if (!checkCollision(rotated, position, board)) {
+          setCurrentPiece(rotated);
         }
         break;
     }
-  }, [board, currentTetromino, gameOver, isPaused, gameStarted, moveDown]);
+  }, [gameRunning, gameOver, isPaused, movePiece, hardDrop, currentPiece, position, board, rotatePiece, checkCollision]);
 
-  // ゲームループ
+  // Game loop
   useEffect(() => {
-    if (!gameStarted || gameOver || isPaused) return;
+    if (!gameRunning || gameOver || isPaused) return;
     
     const interval = setInterval(() => {
-      moveDown();
+      movePiece(0, 1);
     }, Math.max(100, 1000 - (level - 1) * 100));
     
     return () => clearInterval(interval);
-  }, [gameStarted, gameOver, isPaused, level, moveDown]);
+  }, [gameRunning, gameOver, isPaused, movePiece, level]);
 
-  // キーボードイベントリスナー
+  // Event listeners
   useEffect(() => {
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [handleKeyPress]);
 
-  // レベルアップ
-  useEffect(() => {
-    setLevel(Math.floor(lines / 10) + 1);
-  }, [lines]);
-
-  // ゲーム開始
+  // Start game
   const startGame = () => {
-    setGameStarted(true);
-    setGameOver(false);
-    setIsPaused(false);
-    setBoard(createEmptyBoard());
-    setCurrentTetromino(getRandomTetromino());
-    setNextTetromino(getRandomTetromino());
-    setScore(0);
-    setLevel(1);
-    setLines(0);
+    initGame();
+    setGameRunning(true);
   };
 
-  // ゲーム一時停止
+  // Toggle pause
   const togglePause = () => {
-    if (gameStarted && !gameOver) {
-      setIsPaused(!isPaused);
-    }
+    setIsPaused(!isPaused);
   };
 
-  // ボードとテトリミノを描画
+  // Render board with current piece
   const renderBoard = () => {
     const displayBoard = board.map(row => [...row]);
     
-    // 現在のテトリミノを描画
-    if (gameStarted && !gameOver) {
-      for (let y = 0; y < currentTetromino.shape.length; y++) {
-        for (let x = 0; x < currentTetromino.shape[y].length; x++) {
-          if (currentTetromino.shape[y][x]) {
-            const boardY = currentTetromino.y + y;
-            const boardX = currentTetromino.x + x;
+    // Add current piece to display
+    if (currentPiece && !gameOver) {
+      for (let y = 0; y < currentPiece.shape.length; y++) {
+        for (let x = 0; x < currentPiece.shape[y].length; x++) {
+          if (currentPiece.shape[y][x]) {
+            const boardY = position.y + y;
+            const boardX = position.x + x;
             if (boardY >= 0 && boardY < BOARD_HEIGHT && boardX >= 0 && boardX < BOARD_WIDTH) {
-              displayBoard[boardY][boardX] = currentTetromino.color;
+              displayBoard[boardY][boardX] = currentPiece;
             }
           }
         }
       }
     }
     
-    return displayBoard;
+    return displayBoard.map((row, y) => (
+      <div key={y} className="flex">
+        {row.map((cell, x) => (
+          <div
+            key={x}
+            className="w-6 h-6 border border-gray-300 flex items-center justify-center"
+            style={{
+              backgroundColor: cell ? cell.color : 'transparent',
+              backgroundImage: cell ? `url(${cell.pattern})` : 'none',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+        ))}
+      </div>
+    ));
   };
 
-  const displayBoard = renderBoard();
+  // Render next piece preview
+  const renderNextPiece = () => {
+    if (!nextPiece) return null;
+    
+    return (
+      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(4, 1fr)` }}>
+        {Array(4).fill().map((_, y) => 
+          Array(4).fill().map((_, x) => {
+            const hasBlock = nextPiece.shape[y] && nextPiece.shape[y][x];
+            return (
+              <div
+                key={`${y}-${x}`}
+                className="w-4 h-4 border border-gray-200"
+                style={{
+                  backgroundColor: hasBlock ? nextPiece.color : 'transparent',
+                  backgroundImage: hasBlock ? `url(${nextPiece.pattern})` : 'none',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
+              />
+            );
+          })
+        )}
+      </div>
+    );
+  };
 
   return (
-    <div className="tetris-container flex flex-col items-center min-h-screen bg-gradient-to-br from-pink-100 via-blue-100 to-green-100 p-4">
-      <h1 className="game-title text-4xl md:text-6xl font-bold text-center mb-6 text-purple-800">
-        🐾 Animal Tetris 🐾
-      </h1>
-      
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* ゲームボード */}
-        <div className="game-board relative">
-          <div className="grid grid-cols-10 gap-1 p-4 bg-white/90 rounded-xl shadow-2xl border-4 border-purple-300 backdrop-blur-sm">
-            {displayBoard.map((row, y) =>
-              row.map((cell, x) => (
-                <div
-                  key={`${y}-${x}`}
-                  className={`w-8 h-8 border border-gray-300 rounded-sm transition-all duration-200 ${
-                    cell ? `bg-${cell} falling-block` : 'bg-gray-100/50'
-                  }`}
-                />
-              ))
-            )}
-          </div>
-          
-          {/* ゲームオーバー・一時停止オーバーレイ */}
-          {(gameOver || isPaused || !gameStarted) && (
-            <div className="game-over-overlay absolute inset-0 bg-black/60 flex items-center justify-center rounded-xl">
-              <div className="text-center text-white bg-white/10 p-8 rounded-2xl backdrop-blur-md border border-white/20">
-                {gameOver && (
-                  <>
-                    <h2 className="text-3xl font-bold mb-4 animate-bounce">🎮 Game Over! 🎮</h2>
-                    <p className="text-xl mb-4 score-display">Final Score: {score}</p>
-                    <p className="text-lg mb-6">Level: {level} | Lines: {lines}</p>
-                    <Button onClick={startGame} className="game-button bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 px-6 rounded-full shadow-lg">
-                      🎯 Play Again
-                    </Button>
-                  </>
-                )}
-                {isPaused && !gameOver && (
-                  <>
-                    <h2 className="text-3xl font-bold mb-4 animate-pulse">⏸️ Paused</h2>
-                    <Button onClick={togglePause} className="game-button bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg">
-                      ▶️ Resume
-                    </Button>
-                  </>
-                )}
-                {!gameStarted && !gameOver && (
-                  <>
-                    <h2 className="text-3xl font-bold mb-4 animate-bounce">🌟 Welcome! 🌟</h2>
-                    <p className="mb-4 text-lg">Use arrow keys to play</p>
-                    <p className="mb-6 text-sm opacity-80">Match cute animal patterns!</p>
-                    <Button onClick={startGame} className="game-button bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 px-6 rounded-full shadow-lg">
-                      🚀 Start Game
-                    </Button>
-                  </>
-                )}
+    <div className="flex flex-col lg:flex-row items-start justify-center min-h-screen gap-8 p-4">
+      {/* Game Board */}
+      <div className="relative">
+        <div className="bg-gray-800 p-4 rounded-lg shadow-2xl">
+          {!gameRunning ? (
+            <div className="w-60 h-96 bg-gray-700 rounded flex flex-col items-center justify-center text-white">
+              <div className="text-center mb-6">
+                <h2 className="text-2xl font-bold mb-2 text-yellow-400">⭐ ようこそ！ ⭐</h2>
+                <p className="text-sm mb-2">矢印キーで操作してください</p>
+                <p className="text-xs text-gray-300">可愛い動物の顔を揃えよう！</p>
               </div>
+              <button
+                onClick={startGame}
+                className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-bold transition-colors"
+              >
+                🚀 ゲーム開始
+              </button>
+            </div>
+          ) : (
+            <div className="relative">
+              {renderBoard()}
+              {gameOver && (
+                <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center">
+                  <div className="text-center text-white">
+                    <h3 className="text-xl font-bold mb-4">ゲームオーバー！</h3>
+                    <p className="mb-4">スコア: {score}</p>
+                    <button
+                      onClick={startGame}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded"
+                    >
+                      もう一度プレイ
+                    </button>
+                  </div>
+                </div>
+              )}
+              {isPaused && (
+                <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center">
+                  <div className="text-center text-white">
+                    <h3 className="text-xl font-bold">一時停止中</h3>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
-        
-        {/* サイドパネル */}
-        <div className="side-panel flex flex-col gap-4">
-          {/* スコア表示 */}
-          <div className="bg-white/90 p-6 rounded-xl shadow-2xl border-2 border-pink-300 backdrop-blur-sm">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">🏆</span>
-              <h3 className="text-xl font-bold text-purple-800">Score</h3>
-            </div>
-            <p className="text-3xl font-bold text-green-600 score-display">{score.toLocaleString()}</p>
-            <div className="mt-3 space-y-1">
-              <p className="text-sm text-gray-600 flex items-center gap-1">
-                <span>📊</span> Level: <span className="font-semibold text-blue-600">{level}</span>
-              </p>
-              <p className="text-sm text-gray-600 flex items-center gap-1">
-                <span>📏</span> Lines: <span className="font-semibold text-purple-600">{lines}</span>
-              </p>
-            </div>
+      </div>
+
+      {/* Right Side Panel - Vertical Layout */}
+      <div className="flex flex-col gap-4 lg:w-48">
+        {/* Score Panel */}
+        <div className="bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg">
+          <h3 className="text-lg font-bold text-purple-600 mb-2 flex items-center">
+            🏆 スコア
+          </h3>
+          <div className="text-2xl font-bold text-green-600">{score}</div>
+          <div className="text-sm text-gray-600 mt-2">
+            📊 レベル: {level}
           </div>
-          
-          {/* 次のテトリミノ */}
-          <div className="bg-white/90 p-6 rounded-xl shadow-2xl border-2 border-blue-300 backdrop-blur-sm">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">🔮</span>
-              <h3 className="text-xl font-bold text-purple-800">Next</h3>
-            </div>
-            <div className="next-block flex justify-center">
-              <div className="grid gap-1 p-2 bg-gray-100/50 rounded-lg" style={{ gridTemplateColumns: `repeat(${nextTetromino.shape[0].length}, 1fr)` }}>
-                {nextTetromino.shape.map((row, y) =>
-                  row.map((cell, x) => (
-                    <div
-                      key={`${y}-${x}`}
-                      className={`w-6 h-6 border border-gray-300 rounded-sm transition-all duration-200 ${
-                        cell ? `bg-${nextTetromino.color}` : 'bg-transparent'
-                      }`}
-                    />
-                  ))
-                )}
-              </div>
-            </div>
+          <div className="text-sm text-gray-600">
+            📏 ライン: {lines}
           </div>
+        </div>
+
+        {/* Next Piece Panel */}
+        <div className="bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg">
+          <h3 className="text-lg font-bold text-purple-600 mb-2 flex items-center">
+            👾 次のブロック
+          </h3>
+          <div className="flex justify-center">
+            {renderNextPiece()}
+          </div>
+        </div>
+
+        {/* Controls Panel */}
+        <div className="bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg">
+          <h3 className="text-lg font-bold text-purple-600 mb-3 flex items-center">
+            🎮 操作
+          </h3>
           
-          {/* コントロールボタン */}
-          <div className="bg-white/90 p-6 rounded-xl shadow-2xl border-2 border-yellow-300 backdrop-blur-sm">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">🎮</span>
-              <h3 className="text-xl font-bold text-purple-800">Controls</h3>
-            </div>
-            <div className="flex flex-col gap-3">
-              {gameStarted && !gameOver && (
-                <Button 
-                  onClick={togglePause}
-                  className={`game-button font-bold py-2 px-4 rounded-full shadow-lg transition-all duration-300 ${
-                    isPaused 
-                      ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700' 
-                      : 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700'
-                  } text-white`}
-                >
-                  {isPaused ? '▶️ Resume' : '⏸️ Pause'}
-                </Button>
-              )}
-              <Button 
-                onClick={startGame}
-                className="game-button bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-2 px-4 rounded-full shadow-lg"
+          <div className="space-y-2 mb-4">
+            {gameRunning && (
+              <button
+                onClick={togglePause}
+                className="w-full bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded font-bold transition-colors"
               >
-                🆕 New Game
-              </Button>
-            </div>
-            <div className="mt-4 p-3 bg-gray-100/50 rounded-lg">
-              <h4 className="font-semibold text-sm text-gray-700 mb-2">🕹️ How to Play:</h4>
-              <div className="text-xs text-gray-600 space-y-1">
-                <p className="flex items-center gap-1"><span>⬅️➡️</span> Move</p>
-                <p className="flex items-center gap-1"><span>⬇️</span> Soft Drop</p>
-                <p className="flex items-center gap-1"><span>⬆️</span> Rotate</p>
-                <p className="flex items-center gap-1"><span>🎯</span> Clear lines to score!</p>
-              </div>
+                ⏸️ 一時停止
+              </button>
+            )}
+            <button
+              onClick={startGame}
+              className="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-bold transition-colors"
+            >
+              🆕 新しいゲーム
+            </button>
+          </div>
+
+          <div className="text-sm text-gray-700">
+            <div className="font-semibold mb-2">🎯 操作方法:</div>
+            <div className="space-y-1">
+              <div>← → 移動</div>
+              <div>↓ 一気に落下</div>
+              <div>↑ 回転</div>
+              <div>🎯 ラインを消してスコアアップ！</div>
             </div>
           </div>
         </div>
