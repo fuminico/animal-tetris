@@ -145,12 +145,16 @@ const Tetris = () => {
       dropDistance++;
     }
     
-    // Move piece to bottom position immediately
-    const newPosition = { x: position.x, y: position.y + dropDistance };
-    setPosition(newPosition);
+    // Calculate final position
+    const finalPosition = { x: position.x, y: position.y + dropDistance };
     
-    // Place piece immediately after hard drop with minimal delay
-    setTimeout(() => placePiece(), 10);
+    // Update position and place piece immediately
+    setPosition(finalPosition);
+    
+    // Use requestAnimationFrame to ensure position update is rendered before placing piece
+    requestAnimationFrame(() => {
+      placePiece();
+    });
   }, [currentPiece, position, board, checkCollision, placePiece, gameOver, isPaused]);
 
   // Move piece
