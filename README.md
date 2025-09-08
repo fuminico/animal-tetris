@@ -1,52 +1,42 @@
 # 🐾 Animal Tetris - ポップで楽しい動物柄テトリス
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![React](https://img.shields.io/badge/React-19.1.0-blue.svg)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.3.5-646CFF.svg)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1.7-38B2AC.svg)](https://tailwindcss.com/)
+[![React](https://img.shields.io/badge/React-19.1.0-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.3.5-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1.7-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
-> 🎮 **ポートフォリオ品質のモダンテトリスゲーム**  
-> 可愛い動物の顔をモチーフにした、ポップで親しみやすいテトリスゲームです。
+> **ポートフォリオ品質の動物柄テトリスゲーム** - 可愛い動物の顔をブロックにした、ポップで親しみやすいテトリスゲームです。
 
 ## 🌟 特徴
 
-### 🎨 独創的なデザイン
-- **動物の顔デザイン**: 7種類の可愛い動物の顔が4つずつ並んだユニークなブロックデザイン
-- **ポップなカラーパレット**: 明るく親しみやすい色合いで統一
-- **日本語UI**: 全てのインターフェースが日本語で表示
-- **レスポンシブデザイン**: PC・スマートフォン両対応
+### 🎮 ゲーム機能
+- **オーソドックスなテトリスルール** - 7種類のテトリミノ（I, O, T, S, Z, J, L）
+- **スコア制・レベルアップシステム** - プレイヤーの成長を実感
+- **ハードドロップ機能** - 下矢印キーで一気に最下段まで落下
+- **スムーズなアニメーション** - 60FPS動作で快適なプレイ体験
+- **効果音付き** - ブロック回転、ライン消去、ゲームオーバー音
 
-### 🎯 ゲーム機能
-- **オーソドックスなテトリスルール**: 7種類のテトリミノ（I, O, T, S, Z, J, L）
-- **ハードドロップ機能**: 下矢印キーでブロックを一気に落下
-- **スコア・レベルシステム**: ライン消去でスコアアップ・レベルアップ
-- **スムーズなアニメーション**: 60FPS動作で快適なゲーム体験
-- **効果音**: ブロック回転・ライン消去・ゲームオーバー音
+### 🎨 デザイン・UI/UX
+- **7種類の可愛い動物の顔** - キリン、パンダ、ゾウ、サル、ライオン、ペンギン、ウサギ
+- **1ブロック1動物の顔** - 分かりやすく美しいデザイン
+- **ポップなカラーパレット** - 親しみやすい明るい色合い
+- **完全日本語対応** - タイトル以外の全UI要素が日本語
+- **レスポンシブデザイン** - PC・スマートフォン両対応
+- **直感的な操作** - 矢印キーとスペースキーでの簡単操作
 
-### 🛠️ 技術仕様
-- **React 19.1.0**: 最新のReactフレームワーク
-- **Vite 6.3.5**: 高速ビルドツール
-- **Tailwind CSS 4.1.7**: モダンCSSフレームワーク
-- **TypeScript対応**: 型安全な開発環境
-- **ESLint設定**: コード品質管理
-
-## 🎮 動物キャラクター
-
-| 動物 | テトリミノ | 色合い | 特徴 |
-|------|------------|--------|------|
-| 🦒 キリン | I (直線) | オレンジ系 | 長い首が特徴的 |
-| 🐼 パンダ | O (正方形) | グレー系 | 白黒の愛らしい顔 |
-| 🐘 ゾウ | T (T字) | 紫系 | 大きな耳が印象的 |
-| 🐵 サル | S (S字) | 茶系 | いたずらっぽい表情 |
-| 🦁 ライオン | Z (Z字) | 黄系 | 立派なたてがみ |
-| 🐧 ペンギン | J (J字) | 青系 | つぶらな瞳が可愛い |
-| 🐰 ウサギ | L (L字) | ピンク系 | 長い耳がチャームポイント |
+### 💻 技術仕様
+- **React 19.1.0** - 最新のReactフレームワーク
+- **Vite 6.3.5** - 高速ビルドツール
+- **Tailwind CSS 4.1.7** - モダンなCSSフレームワーク
+- **shadcn/ui** - 高品質UIコンポーネント
+- **TypeScript対応準備** - 型安全な開発環境
+- **ESLint設定** - コード品質の保証
 
 ## 🚀 クイックスタート
 
 ### 前提条件
-- Node.js 18.0.0 以上
-- pnpm (推奨) または npm
+- Node.js 18.0.0以上
+- pnpm（推奨）またはnpm
 
 ### インストール
 
@@ -62,6 +52,8 @@ pnpm install
 pnpm run dev
 ```
 
+ブラウザで `http://localhost:5173` にアクセスしてゲームを開始！
+
 ### ビルド
 
 ```bash
@@ -76,19 +68,29 @@ pnpm run preview
 
 | キー | 動作 |
 |------|------|
-| ← → | ブロックを左右に移動 |
-| ↓ | ハードドロップ（一気に落下） |
-| ↑ | ブロックを回転 |
-| スペース | ブロックを回転（代替） |
+| `←` `→` | ブロックを左右に移動 |
+| `↓` | ハードドロップ（一気に最下段まで落下） |
+| `↑` / `スペース` | ブロックを回転 |
 
 ### ゲームルール
-1. **ブロック配置**: 落下するブロックを適切な位置に配置
-2. **ライン消去**: 横一列が埋まるとラインが消去される
-3. **スコア獲得**: ライン消去数 × 100 × レベル でスコア計算
-4. **レベルアップ**: 10ライン消去ごとにレベルアップ
-5. **ゲームオーバー**: ブロックが最上段に達するとゲーム終了
+1. 上から落ちてくる動物の顔ブロックを操作
+2. 横一列を埋めるとラインが消去されスコア獲得
+3. ブロックが上まで積み上がるとゲームオーバー
+4. レベルが上がると落下速度が増加
 
-## 📁 プロジェクト構造
+## 🐾 動物キャラクター
+
+| 動物 | テトリミノ | 色合い | 特徴 |
+|------|------------|--------|------|
+| 🦒 キリン | I (直線) | オレンジ系 | 長い首が特徴的 |
+| 🐼 パンダ | O (正方形) | グレー系 | 白黒の愛らしい顔 |
+| 🐘 ゾウ | T (T字) | 紫系 | 大きな耳が印象的 |
+| 🐵 サル | S (S字) | 茶系 | いたずらっぽい表情 |
+| 🦁 ライオン | Z (Z字) | 黄系 | 立派なたてがみ |
+| 🐧 ペンギン | J (J字) | 青系 | つぶらな瞳が可愛い |
+| 🐰 ウサギ | L (L字) | ピンク系 | 長い耳がチャームポイント |
+
+## 🏗️ プロジェクト構造
 
 ```
 animal-tetris/
@@ -99,189 +101,104 @@ animal-tetris/
 │   │   ├── sounds/           # 効果音ファイル
 │   │   └── background.png    # 背景画像
 │   ├── components/        # Reactコンポーネント
-│   │   └── Tetris.jsx        # メインゲームコンポーネント
+│   │   └── Tetris.jsx     # メインゲームコンポーネント
 │   ├── App.jsx           # アプリケーションルート
 │   ├── App.css           # カスタムスタイル
 │   └── main.jsx          # エントリーポイント
-├── dist/                  # ビルド出力
-├── README.md             # このファイル
-├── package.json          # 依存関係設定
-└── vite.config.js        # Vite設定
+├── dist/                 # ビルド出力
+├── README.md            # このファイル
+├── package.json         # プロジェクト設定
+└── vite.config.js       # Vite設定
 ```
 
-## 🎨 デザインシステム
+## 🎨 カスタマイズ
 
-### カラーパレット
-- **プライマリ**: 紫系グラデーション
-- **セカンダリ**: パステルカラー
-- **アクセント**: 各動物に対応した色合い
+### 動物の顔を変更
+`src/assets/animal_patterns/` ディレクトリの画像ファイルを置き換えることで、異なる動物の顔を使用できます。
 
-### タイポグラフィ
-- **メインフォント**: Noto Sans JP（日本語対応）
-- **フォールバック**: システムフォント
+### 色とスタイルの変更
+`src/App.css` ファイルでカスタムスタイルを編集できます。Tailwind CSSクラスも使用可能です。
 
-### アニメーション
-- **タイトル**: グラデーション変化アニメーション
-- **ボタン**: ホバー時の浮上効果
-- **ブロック**: 落下・回転時のスムーズな動き
-
-## 🔧 開発
-
-### 開発環境セットアップ
-
-```bash
-# 開発依存関係のインストール
-pnpm install --dev
-
-# 開発サーバー起動（ホットリロード有効）
-pnpm run dev
-
-# リンター実行
-pnpm run lint
-
-# 型チェック
-pnpm run type-check
-```
-
-### カスタマイズ
-
-#### 新しい動物を追加
-1. `src/assets/animal_patterns/` に新しい動物の顔画像を追加
-2. `src/components/Tetris.jsx` の `PIECES` 配列に新しいピースを定義
-3. `src/App.css` に対応するスタイルを追加
-
-#### 効果音の変更
-1. `src/assets/sounds/` に新しい音声ファイルを追加
-2. `Tetris.jsx` 内の音声再生部分を更新
-
-## 🚀 デプロイ
-
-### 静的サイトホスティング
-
-#### Vercel
-```bash
-# Vercel CLIをインストール
-npm i -g vercel
-
-# デプロイ
-vercel --prod
-```
-
-#### Netlify
-```bash
-# ビルド
-pnpm run build
-
-# dist/ フォルダをNetlifyにドラッグ&ドロップ
-```
-
-#### GitHub Pages
-```bash
-# gh-pages パッケージをインストール
-pnpm add -D gh-pages
-
-# package.json にデプロイスクリプトを追加
-"deploy": "gh-pages -d dist"
-
-# デプロイ実行
-pnpm run deploy
-```
+### 効果音の変更
+`src/assets/sounds/` ディレクトリの音声ファイルを置き換えることで、異なる効果音を使用できます。
 
 ## 🧪 テスト
 
-### 手動テスト項目
-- [ ] ゲーム開始・終了
-- [ ] ブロック移動・回転
-- [ ] ライン消去機能
-- [ ] スコア計算
-- [ ] レスポンシブデザイン
-- [ ] 効果音再生
+### 手動テスト
+- ✅ 全ゲーム操作（移動、回転、ハードドロップ）
+- ✅ UI/UX（レスポンシブデザイン、アニメーション）
+- ✅ ブラウザ互換性（Chrome, Firefox, Safari, Edge）
+- ✅ モバイル対応（iOS Safari, Android Chrome）
 
-### 自動テスト（今後の実装予定）
-- ユニットテスト（Jest + React Testing Library）
-- E2Eテスト（Playwright）
-- ビジュアルリグレッションテスト
+### テスト結果
+詳細なテスト結果は `test_results_final.md` を参照してください。
 
-## 📊 パフォーマンス
+## 🚀 デプロイメント
 
-### 最適化項目
-- **画像圧縮**: 動物画像の最適化
-- **コード分割**: 動的インポート
-- **キャッシュ戦略**: Service Worker実装
-- **バンドルサイズ**: Tree shaking適用
+### 静的サイトホスティング
+このプロジェクトは静的サイトとしてデプロイ可能です：
 
-### 測定結果
-- **初回読み込み**: < 2秒
-- **FPS**: 60fps安定
-- **バンドルサイズ**: ~200KB (gzip)
+- **Vercel** - `vercel --prod`
+- **Netlify** - ドラッグ&ドロップでdistフォルダをアップロード
+- **GitHub Pages** - GitHub Actionsでの自動デプロイ
+- **Firebase Hosting** - `firebase deploy`
+
+### 環境変数
+現在、環境変数は不要です。全てのアセットは静的ファイルとして含まれています。
 
 ## 🤝 コントリビューション
 
-### 貢献方法
-1. このリポジトリをフォーク
-2. フィーチャーブランチを作成 (`git checkout -b feature/amazing-feature`)
-3. 変更をコミット (`git commit -m 'Add amazing feature'`)
-4. ブランチにプッシュ (`git push origin feature/amazing-feature`)
-5. プルリクエストを作成
+プルリクエストやイシューの報告を歓迎します！
 
 ### 開発ガイドライン
-- **コードスタイル**: ESLint + Prettier設定に従う
-- **コミットメッセージ**: Conventional Commits形式
-- **テスト**: 新機能には適切なテストを追加
-- **ドキュメント**: README更新を忘れずに
+1. フォークしてブランチを作成
+2. 変更を実装
+3. テストを実行
+4. プルリクエストを作成
+
+### コードスタイル
+- ESLintルールに従う
+- Prettierでフォーマット
+- コンポーネントは関数型で記述
+- CSSはTailwind CSS優先
 
 ## 📝 ライセンス
 
 このプロジェクトは [MIT License](LICENSE) の下で公開されています。
 
-## 👨‍💻 作者
-
-**Manus AI**
-- GitHub: [@manus-ai](https://github.com/manus-ai)
-- Website: [manus.im](https://manus.im)
-
 ## 🙏 謝辞
 
-- **React Team**: 素晴らしいフレームワークの提供
-- **Tailwind CSS**: 美しいデザインシステム
-- **Vite**: 高速な開発体験
-- **動物イラスト**: AI生成による可愛いキャラクターデザイン
-
-## 📈 ロードマップ
-
-### v1.1.0 (予定)
-- [ ] マルチプレイヤー機能
-- [ ] ランキングシステム
-- [ ] 追加の動物キャラクター
-- [ ] カスタムテーマ機能
-
-### v1.2.0 (予定)
-- [ ] モバイルアプリ版
-- [ ] オフライン対応
-- [ ] 実績システム
-- [ ] ソーシャル機能
-
-## 🐛 既知の問題
-
-現在、重大な既知の問題はありません。
-
-バグを発見した場合は、[Issues](https://github.com/your-username/animal-tetris/issues) でご報告ください。
+- **React Team** - 素晴らしいフレームワークの提供
+- **Vite Team** - 高速な開発体験の実現
+- **Tailwind CSS Team** - 美しいスタイリングシステム
+- **shadcn/ui** - 高品質なUIコンポーネント
 
 ## 📞 サポート
 
-質問や提案がある場合は、以下の方法でお気軽にお問い合わせください：
+質問やサポートが必要な場合は、以下の方法でお気軽にお問い合わせください：
 
-- **GitHub Issues**: バグレポート・機能要望
-- **GitHub Discussions**: 一般的な質問・議論
-- **Email**: support@manus.im
+- **Issues**: [GitHub Issues](https://github.com/your-username/animal-tetris/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/your-username/animal-tetris/discussions)
+
+## 🔄 更新履歴
+
+### v1.1.0 (2025-09-08)
+- ✅ ハードドロップ機能の修正（一気に最下段まで落下）
+- ✅ 動物の顔デザインの改善（1ブロック1動物の顔）
+- ✅ 完全日本語対応
+- ✅ レイアウト改善（右側縦配置）
+- ✅ スクロール防止機能
+
+### v1.0.0 (2025-09-08)
+- 🎉 初回リリース
+- ✅ 基本的なテトリス機能
+- ✅ 7種類の動物柄ブロック
+- ✅ レスポンシブデザイン
+- ✅ 効果音対応
 
 ---
 
-<div align="center">
+**🎮 Animal Tetrisで楽しいゲーム体験をお楽しみください！** 🐾
 
-**🎮 楽しいゲーム体験をお届けします！ 🐾**
-
-[🚀 今すぐプレイ](https://your-deployment-url.com) | [📖 ドキュメント](https://github.com/your-username/animal-tetris/wiki) | [🐛 バグ報告](https://github.com/your-username/animal-tetris/issues)
-
-</div>
+*Made with ❤️ by Manus AI*
 
