@@ -137,59 +137,66 @@
   background-attachment: fixed;
 }
 
-/* 動物の顔ブロックのスタイル */
+/* 動物の顔ブロックのスタイル（単一の顔） */
 .bg-giraffe {
-  background-image: url('/src/assets/animal_patterns/giraffe_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/giraffe_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #f59e0b;
   box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
 }
 
 .bg-panda {
-  background-image: url('/src/assets/animal_patterns/panda_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/panda_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #6b7280;
   box-shadow: 0 2px 4px rgba(107, 114, 128, 0.3);
 }
 
 .bg-elephant {
-  background-image: url('/src/assets/animal_patterns/elephant_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/elephant_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #8b5cf6;
   box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3);
 }
 
 .bg-monkey {
-  background-image: url('/src/assets/animal_patterns/monkey_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/monkey_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #f97316;
   box-shadow: 0 2px 4px rgba(249, 115, 22, 0.3);
 }
 
 .bg-lion {
-  background-image: url('/src/assets/animal_patterns/lion_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/lion_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #eab308;
   box-shadow: 0 2px 4px rgba(234, 179, 8, 0.3);
 }
 
 .bg-penguin {
-  background-image: url('/src/assets/animal_patterns/penguin_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/penguin_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #06b6d4;
   box-shadow: 0 2px 4px rgba(6, 182, 212, 0.3);
 }
 
 .bg-rabbit {
-  background-image: url('/src/assets/animal_patterns/rabbit_faces.png');
-  background-size: cover;
+  background-image: url('/src/assets/animal_patterns/rabbit_single.png');
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #ec4899;
   box-shadow: 0 2px 4px rgba(236, 72, 153, 0.3);
 }

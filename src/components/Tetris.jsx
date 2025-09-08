@@ -1,23 +1,23 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-// Import animal face pattern images
-import giraffeFaces from '../assets/animal_patterns/giraffe_faces.png';
-import pandaFaces from '../assets/animal_patterns/panda_faces.png';
-import elephantFaces from '../assets/animal_patterns/elephant_faces.png';
-import monkeyFaces from '../assets/animal_patterns/monkey_faces.png';
-import lionFaces from '../assets/animal_patterns/lion_faces.png';
-import penguinFaces from '../assets/animal_patterns/penguin_faces.png';
-import rabbitFaces from '../assets/animal_patterns/rabbit_faces.png';
+// Import animal face pattern images (single faces)
+import giraffeSingle from '../assets/animal_patterns/giraffe_single.png';
+import pandaSingle from '../assets/animal_patterns/panda_single.png';
+import elephantSingle from '../assets/animal_patterns/elephant_single.png';
+import monkeySingle from '../assets/animal_patterns/monkey_single.png';
+import lionSingle from '../assets/animal_patterns/lion_single.png';
+import penguinSingle from '../assets/animal_patterns/penguin_single.png';
+import rabbitSingle from '../assets/animal_patterns/rabbit_single.png';
 
-// Tetris pieces with animal faces
+// Tetris pieces with animal faces (single faces per block)
 const PIECES = [
-  { shape: [[1,1,1,1]], color: '#FF6B35', pattern: giraffeFaces }, // I - Giraffe
-  { shape: [[1,1],[1,1]], color: '#4A4A4A', pattern: pandaFaces }, // O - Panda
-  { shape: [[0,1,0],[1,1,1]], color: '#8E44AD', pattern: elephantFaces }, // T - Elephant
-  { shape: [[0,1,1],[1,1,0]], color: '#D2691E', pattern: monkeyFaces }, // S - Monkey
-  { shape: [[1,1,0],[0,1,1]], color: '#FFD700', pattern: lionFaces }, // Z - Lion
-  { shape: [[1,0,0],[1,1,1]], color: '#4169E1', pattern: penguinFaces }, // J - Penguin
-  { shape: [[0,0,1],[1,1,1]], color: '#FF69B4', pattern: rabbitFaces }, // L - Rabbit
+  { shape: [[1,1,1,1]], color: '#FF6B35', pattern: giraffeSingle }, // I - Giraffe
+  { shape: [[1,1],[1,1]], color: '#4A4A4A', pattern: pandaSingle }, // O - Panda
+  { shape: [[0,1,0],[1,1,1]], color: '#8E44AD', pattern: elephantSingle }, // T - Elephant
+  { shape: [[0,1,1],[1,1,0]], color: '#D2691E', pattern: monkeySingle }, // S - Monkey
+  { shape: [[1,1,0],[0,1,1]], color: '#FFD700', pattern: lionSingle }, // Z - Lion
+  { shape: [[1,0,0],[1,1,1]], color: '#4169E1', pattern: penguinSingle }, // J - Penguin
+  { shape: [[0,0,1],[1,1,1]], color: '#FF69B4', pattern: rabbitSingle }, // L - Rabbit
 ];
 
 const BOARD_WIDTH = 10;
@@ -136,7 +136,7 @@ const Tetris = () => {
     setPosition({ x: Math.floor(BOARD_WIDTH / 2) - 1, y: 0 });
   }, [board, currentPiece, position, nextPiece, generatePiece, clearLines, level, lines]);
 
-  // Hard drop function
+  // Hard drop function - drops piece to bottom immediately
   const hardDrop = useCallback(() => {
     if (!currentPiece || gameOver || isPaused) return;
     
@@ -145,9 +145,12 @@ const Tetris = () => {
       dropDistance++;
     }
     
-    setPosition(prev => ({ ...prev, y: prev.y + dropDistance }));
-    // Place piece immediately after hard drop
-    setTimeout(() => placePiece(), 50);
+    // Move piece to bottom position immediately
+    const newPosition = { x: position.x, y: position.y + dropDistance };
+    setPosition(newPosition);
+    
+    // Place piece immediately after hard drop with minimal delay
+    setTimeout(() => placePiece(), 10);
   }, [currentPiece, position, board, checkCollision, placePiece, gameOver, isPaused]);
 
   // Move piece
